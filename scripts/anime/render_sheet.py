@@ -17,8 +17,9 @@ cache={}
 def frame(cut,f):
     k=(cut,f)
     if k not in cache:
-        im=Image.open(f'{B}{cut}/{f}').convert('RGB'); W,H=im.size; ch=W*9/16
-        cache[k]=im.crop((0,int((H-ch)/2)+40,W,int((H+ch)/2)+40)).resize((1360,765),Image.BILINEAR)
+        im=Image.open(os.path.join(cut if cut.startswith('/') else B+cut,f)).convert('RGB'); W,H=im.size; ch=W*9/16
+        if abs(W/H-16/9)<0.01: cache[k]=im.resize((1360,765),Image.BILINEAR)
+        else: cache[k]=im.crop((0,int((H-ch)/2)+40,W,int((H+ch)/2)+40)).resize((1360,765),Image.BILINEAR)
     return cache[k]
 def cam(im,t,z0,z1,fx=0.5,fy=0.5,shake=0):
     z=z0+(z1-z0)*(t*t*(3-2*t)); W,H=im.size; cw,ch=1280/z*(W/1360),720/z*(W/1360)
@@ -28,14 +29,14 @@ def cam(im,t,z0,z1,fx=0.5,fy=0.5,shake=0):
 S=[]
 for r in list(csv.reader(open(SHEET)))[1:]:
     if not r or not r[0]: continue
-    src=('cut',r[1],int(r[2]),r[3]) if r[1].startswith('cut') else ('panel',int(r[1][5:]))
+    src=('cut',r[1],int(r[2]),r[3]) if r[1].startswith(('cut','/')) else ('panel',int(r[1][5:]))
     se=[(float(x.split(':')[0]),x.split(':')[1]) for x in r[8].split()]
     imp=[float(x) for x in r[9].split()]
     S.append((float(r[0]),src,float(r[4]),float(r[5]),float(r[6]),float(r[7]),se,imp))
 n=0; t0=0; ev=[]
 for sec,src,z0,z1,fx,fy,se,imp in S:
     N=round(sec*24)
-    if src[0]=='cut': fr=sorted(f for f in os.listdir(B+src[1]) if f[:2].isdigit() and f.endswith('.png'))
+    if src[0]=='cut': fr=sorted(f for f in os.listdir(src[1] if src[1].startswith('/') else B+src[1]) if f[:2].isdigit() and f.endswith('.png'))
     else: base=panel(src[1])
     for i in range(N):
         tt=i/24
