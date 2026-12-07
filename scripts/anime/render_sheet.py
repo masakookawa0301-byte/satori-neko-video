@@ -46,7 +46,7 @@ for sec,src,z0,z1,fx,fy,se,imp in S:
         sh=0
         for p in imp:
             d=tt-p
-            if 0<=d<0.17: sh=[8,-6,4,-2][int(d*24)]
+            if 0<=d<0.17: sh=[8,-6,4,-2][min(int(d*24),3)]
         cam(im,i/max(N-1,1),z0,z1,fx,fy,sh).save(f'{OUT}{n:05d}.jpg',quality=90); n+=1
     for t,nm in se: ev.append((t0+t,nm))
     t0+=sec
