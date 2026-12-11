@@ -29,25 +29,38 @@ def cam(im,t,z0,z1,fx=0.5,fy=0.5,shake=0):
 S=[]
 for r in list(csv.reader(open(SHEET)))[1:]:
     if not r or not r[0]: continue
-    src=('cut',r[1],int(r[2]),r[3]) if r[1].startswith(('cut','/')) else ('panel',int(r[1][5:]))
+    src=('cut',r[1],[int(v) for v in r[2].split('|')],r[3]) if r[1].startswith(('cut','/')) else ('panel',int(r[1][5:]))
     se=[(float(x.split(':')[0]),x.split(':')[1]) for x in r[8].split()]
     imp=[float(x) for x in r[9].split()]
-    S.append((float(r[0]),src,float(r[4]),float(r[5]),float(r[6]),float(r[7]),se,imp))
+    bnc=[float(x) for x in r[10].split()] if len(r)>10 else []
+    S.append((float(r[0]),src,float(r[4]),float(r[5]),float(r[6]),float(r[7]),se,imp,bnc))
 n=0; t0=0; ev=[]
-for sec,src,z0,z1,fx,fy,se,imp in S:
+for sec,src,z0,z1,fx,fy,se,imp,bnc in S:
     N=round(sec*24)
     if src[0]=='cut': fr=sorted(f for f in os.listdir(src[1] if src[1].startswith('/') else B+src[1]) if f[:2].isdigit() and f.endswith('.png'))
     else: base=panel(src[1])
     for i in range(N):
         tt=i/24
         if src[0]=='cut':
-            k=i//src[2]; k=k%len(fr) if src[3]=='loop' else min(k,len(fr)-1); im=frame(src[1],fr[k])
+            hl=src[2]
+            if len(hl)==1: k=i//hl[0]
+            else:
+                acc=0; k=len(hl)-1
+                for kk,hv in enumerate(hl):
+                    acc+=hv
+                    if i<acc: k=kk; break
+            k=k%len(fr) if src[3]=='loop' else min(k,len(fr)-1); im=frame(src[1],fr[k])
         else: im=base
-        sh=0
+        sh=0; sv=0; zb=1.0
         for p in imp:
             d=tt-p
-            if 0<=d<0.17: sh=[8,-6,4,-2][min(int(d*24),3)]
-        cam(im,i/max(N-1,1),z0,z1,fx,fy,sh).save(f'{OUT}{n:05d}.jpg',quality=90); n+=1
+            if 0<=d<0.25: k2=min(int(d*24),5); sv=[10,-5,3,-2,1,0][k2]; sh=[4,-3,2,-1,0,0][k2]
+        for p in bnc:
+            d=tt-p
+            if 0<=d<0.4: zb=1+0.025*math.exp(-d*9)*math.cos(d*30)
+        out=cam(im,i/max(N-1,1),z0*zb,z1*zb,fx,fy,sh)
+        if sv: out=Image.fromarray(__import__('numpy').roll(__import__('numpy').asarray(out),sv,axis=0))
+        out.save(f'{OUT}{n:05d}.jpg',quality=90); n+=1
     for t,nm in se: ev.append((t0+t,nm))
     t0+=sec
 dur=t0
