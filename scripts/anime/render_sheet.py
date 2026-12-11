@@ -60,6 +60,9 @@ for sec,src,z0,z1,fx,fy,se,imp,bnc in S:
             if 0<=d<0.4: zb=1+0.025*math.exp(-d*9)*math.cos(d*30)
         out=cam(im,i/max(N-1,1),z0*zb,z1*zb,fx,fy,sh)
         if sv: out=Image.fromarray(__import__('numpy').roll(__import__('numpy').asarray(out),sv,axis=0))
+        for p in imp:   # 切れた瞬間の「光」：1〜2コマだけ白く明るく
+            d=tt-p
+            if 0<=d<0.09: out=Image.blend(out,Image.new('RGB',out.size,(255,250,240)),0.28 if d<0.045 else 0.12)
         out.save(f'{OUT}{n:05d}.jpg',quality=90); n+=1
     for t,nm in se: ev.append((t0+t,nm))
     t0+=sec
