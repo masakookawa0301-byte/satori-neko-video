@@ -10,13 +10,28 @@ bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,-0.06)); b=bpy.context.obje
 # 魚の胴（頭を落とした形）：尾は -X、切り口は +X、腹は手前(-Y)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,location=(0,0,0.22)); f=bpy.context.object
 f.scale=(1.35,0.55,0.24); bpy.ops.object.transform_apply(scale=True)
+for v in f.data.vertices:
+    if v.co.x<0:
+        k=1-0.72*(-v.co.x/1.35)**1.6
+        v.co.y*=k; v.co.z=0.22+(v.co.z-0.22)*k
 bpy.ops.object.modifier_add(type='BOOLEAN'); bpy.ops.mesh.primitive_cube_add(size=1,location=(1.35,0,0.2)); cut=bpy.context.object; cut.scale=(1.2,2,2)
 f.modifiers[0].object=cut; bpy.context.view_layer.objects.active=f; bpy.ops.object.modifier_apply(modifier=f.modifiers[0].name); bpy.data.objects.remove(cut)
 obj_color(f,(0.72,0.62,0.85))
 # 切り口（桃色）
 bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=1,depth=0.01,location=(0.751,0,0.22),rotation=(0,math.pi/2,0)); c=bpy.context.object; c.scale=(0.235,0.47,1); obj_color(c,(0.98,0.75,0.75))
 # 尾
-bpy.ops.mesh.primitive_cone_add(vertices=24,radius1=0.5,depth=0.7,location=(-1.6,0,0.22),rotation=(0,-math.pi/2,0)); t=bpy.context.object; t.scale=(0.25,1,1); obj_color(t,(0.72,0.62,0.85))
+PURPLE=(0.72,0.62,0.85)
+def fin(pts,col=PURPLE):
+    me=bpy.data.meshes.new('fin'); me.from_pydata([Vector(p) for p in pts],[],[list(range(len(pts)))]); me.update()
+    o=bpy.data.objects.new('fin',me); S.collection.objects.link(o)
+    bpy.context.view_layer.objects.active=o; o.select_set(True)
+    m=o.modifiers.new('s','SOLIDIFY'); m.thickness=0.03; obj_color(o,col); return o
+# 二股の尾びれ（横から見るとV字、板に寝かせた魚なのでXY平面に広がる）
+fin([(-1.25,0,0.24),(-1.85,0.42,0.24),(-1.7,0.05,0.24),(-1.7,-0.05,0.24),(-1.85,-0.42,0.24)])
+# 背びれ（奥側）と腹びれ・しりびれ（手前）
+fin([(-0.6,0.42,0.26),(-0.2,0.75,0.26),(0.35,0.56,0.26),(0.45,0.5,0.26)])
+fin([(-0.75,-0.36,0.24),(-0.55,-0.6,0.24),(-0.3,-0.45,0.24)])
+fin([(0.15,-0.5,0.24),(0.3,-0.72,0.24),(0.5,-0.5,0.24)])
 # 左手（白い猫の手）：背中を上から押さえる
 def limb(p0,p1,r):
     p0=Vector(p0);p1=Vector(p1);d=p1-p0
@@ -47,5 +62,5 @@ d=Vector((0,0,0.2))-cam.location; cam.rotation_euler=d.to_track_quat('-Z','Y').t
 S.render.engine='BLENDER_WORKBENCH'; S.display.shading.light='FLAT'; S.display.shading.color_type='OBJECT'
 S.display.shading.show_object_outline=True; S.display.shading.object_outline_color=(0.1,0.08,0.07)
 S.display.shading.show_cavity=False
-S.world=bpy.data.worlds.new('w'); S.world.color=(0.95,0.91,0.84); S.view_settings.view_transform='Standard'; S.display.shading.background_type='WORLD'; S.render.resolution_x=1536; S.render.resolution_y=1024; S.render.resolution_percentage=50
+S.world=bpy.data.worlds.new('w'); S.world.color=(0.95,0.91,0.84); S.view_settings.view_transform='Standard'; S.display.shading.background_type='WORLD'; S.render.resolution_x=1536; S.render.resolution_y=1024; S.render.resolution_percentage=100
 S.render.film_transparent=False; S.render.use_freestyle=True; S.render.line_thickness_mode='ABSOLUTE'; S.render.line_thickness=2.2; S.render.filepath=OUT; bpy.ops.render.render(write_still=True)
