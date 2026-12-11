@@ -54,8 +54,8 @@ def fish(state='whole', z=0.22, back_front=False):
     fin2d(tail,z+0.02)
     if state in('whole','body','top'):
         fin2d(curve_pts([(-0.75,0.30*s),(-0.45,0.85*s),(0.0,0.92*s),(0.4,0.70*s),(0.5,0.46*s)]),z-0.04)
-    fin2d(curve_pts([(-0.85,-0.2*s),(-0.72,-0.62*s),(-0.42,-0.58*s),(-0.35,-0.3*s)]),z-0.06)
-    fin2d(curve_pts([(0.1,-0.4*s),(0.22,-0.82*s),(0.48,-0.76*s),(0.5,-0.4*s)]),z-0.06)
+    fin2d([(-0.85,-0.3*s),(-0.78,-0.66*s),(-0.5,-0.42*s)],z-0.06)
+    fin2d([(0.12,-0.45*s),(0.2,-0.8*s),(0.45,-0.5*s)],z-0.06)
     if state=='whole':
         bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,location=(1.08,-0.16,z+0.14)); e=bpy.context.object; e.scale=(0.05,0.05,0.04); col(e,(0.15,0.13,0.18))
         fin2d(curve_pts([(0.85,-0.3),(0.68,-0.5),(0.62,-0.3)]),z+0.12)
@@ -72,19 +72,19 @@ def cat_arm(p_paw, p_out, r=0.2, toes=True, rot_z=0.0):
     u=ax.cross(up).normalized(); v=ax.cross(u).normalized()
     rings=14
     for i in range(rings+1):
-        t=i/rings; rr=r*(1.0-0.12*t)
+        t=i/rings; rr=r*(1.05-0.1*t)
         c=p0+d*t
         for j in range(n):
             a=2*math.pi*j/n; V.append(tuple(c+u*math.cos(a)*rr+v*math.sin(a)*rr))
     for i in range(rings):
         for j in range(n): a=i*n+j; b=i*n+(j+1)%n; F.append((a,b,b+n,a+n))
     arm=mesh('arm',V,F,WHITE)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=p1); h=bpy.context.object; h.scale=(r*1.35,r*1.25,r*0.85); col(h,WHITE)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=p1); h=bpy.context.object; h.scale=(r*1.3,r*1.3,r*1.0); col(h,WHITE)
     if toes:
         side=u
         for k in (-1,0,1):
-            q=p1+ax*r*1.05+side*k*r*0.55
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,location=q); t=bpy.context.object; t.scale=(r*0.42,r*0.4,r*0.38); col(t,WHITE)
+            q=p1+ax*r*0.95+side*k*r*0.62+Vector((0,0,r*0.35))
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,location=q); t=bpy.context.object; t.scale=(r*0.5,r*0.5,r*0.5); col(t,WHITE)
     return arm
 def deba(tip, yaw=0, pitch=0, roll=0, L=1.6, with_hand=True, hand_out=(1.4,-1.1,1.6)):
     """出刃。ローカル：刃先が原点、刃は -Z（刃）／+Z（峰）、柄は +X。"""
@@ -97,7 +97,7 @@ def deba(tip, yaw=0, pitch=0, roll=0, L=1.6, with_hand=True, hand_out=(1.4,-1.1,
     bpy.context.view_layer.update()
     if with_hand:
         g=e.matrix_world @ Vector((L+0.45,0,0.2))
-        cat_arm(tuple(g), tuple(g+Vector(hand_out)), r=0.17, toes=False)
+        cat_arm(tuple(g), tuple(g+Vector(hand_out)), r=0.24, toes=True)
     return e
 def board():
     bpy.ops.mesh.primitive_cube_add(size=1,location=(0.1,0,-0.08)); b=bpy.context.object; b.scale=(5.2,3.0,0.16); col(b,BOARD)
