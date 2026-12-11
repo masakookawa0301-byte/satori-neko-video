@@ -3,7 +3,7 @@ import cv2, numpy as np, os
 B='/home/user/satori-neko-video/anime_work/04_sanmai/'
 for c in ['cut04','cut05','cut06','cut07']:
     o='/tmp/fixed/'+c+'/'; os.makedirs(o,exist_ok=True)
-    ref=cv2.imread(B+c+'/01.png').astype(np.float32); fix=cv2.imread(B+c+'/01_fix.png').astype(np.float32)
+    ref=cv2.imread(B+c+'/01.png').astype(np.float32); fix=cv2.imread(B+c+'/01_user.png') if os.path.exists(B+c+'/01_user.png') else cv2.imread(B+c+'/01_fix.png').astype(np.float32)
     cv2.imwrite(o+'01.png',fix)
     for f in ['02.png','03.png','04.png']:
         im=cv2.imread(B+c+'/'+f).astype(np.float32)
