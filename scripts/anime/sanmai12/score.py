@@ -10,7 +10,8 @@ from scipy.signal import resample_poly
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import winter_open
 folder=Path(sys.argv[1])
-revised='--trial13' in sys.argv[2:]
+fourteen='--trial14' in sys.argv[2:]
+revised=fourteen or '--trial13' in sys.argv[2:]
 m={'prayer':0,'street':78,'net':126 if revised else 123}
 total=181
 parts=['market','cut','grill','ending']
@@ -121,6 +122,11 @@ note(42,2755,.048,.128,-.24);note(42,4100,.023,.07,-.25)
 silks(48,.21,.215,-.32,-.39)
 board(54,.60,-.27);splash(54,.24,-.27)
 board(56.6,.087,-.59,1.12)
+if fourteen:
+ # Blink to crosses. A descending squeak leaves space before the next cut.
+ t=clock(.31)
+ pan(56,.146*np.sin(np.pi*t/.31)**.74*np.sin(2*np.pi*(904*t-1020*t*t)),-.64)
+ pop(63,205,.116,-.65,.067,-.68)
 offset=m['rinse']
 silks(0,.36,.13,.21,-.43)
 swirl(12 if revised else 10,.71,.066,860,6900,-.18,.18,.47)
@@ -145,6 +151,11 @@ pop(135,460,.23,.4,.08,-.68)
 swirl(135,.23,.073,240,1620,.45,.51)
 splash(142,.294,-.14);board(142,.14,-.13,.83)
 splash(144,.164,.36,1.5);pop(146,272,.124,.2,.068,-.42)
+if fourteen:
+ # Light recoil, two different pitches following the two ends of the fillet.
+ pop(138,182,.116,-.38,.058,1.06)
+ pop(145,375,.17,.39,.054,-.63)
+ pop(148,500,.082,.4,.045,-.55)
 offset=m['turn']
 swirl(0,.58,.053,280,2100,-.22,.38)
 board(14 if revised else 12,.16,.09,.85);splash(14 if revised else 12,.25,.12)
@@ -164,6 +175,11 @@ swirl(201,.19,.054,270,2180,0,.03)
 board(206,.36,.08,1.43);pop(206,321,.215,.06,.057,-.39)
 board(209.8,.093,.21,1.78)
 bell(211,880,.092,.49,-.1);bell(214,1320,.076,.49,.18)
+if fourteen:
+ swirl(182,.44,.049,380,2900,-.5,.48)
+ pop(188,648,.169,.4,.061,-.78)
+ pop(200,244,.15,-.32,.064,-.72)
+ pop(204,389,.18,.44,.072,-.78)
 offset=m['ribs']
 silks(0,.57,.151,.36,-.29)
 pop(15,560,.089,-.3,.065,-.42)
@@ -210,7 +226,8 @@ for k in range(2):
  bus[:,k]+=fftconvolve(bus[:,k],h/np.linalg.norm(h))[:len(bus)]*.121
  bus[:,k]+=air(np.arange(len(bus)),105,1040)*.00135
 bus=np.tanh(bus*1.49)*.91
-winter_open.score(folder/'opening.wav')
+if fourteen:winter_open.score(folder/'opening.wav',steps=(78,85,92,99,106,113,120))
+else:winter_open.score(folder/'opening.wav')
 bus[:362000]=read(folder/'opening.wav')[1]/32768.
 bus[-48000:]*=np.linspace(1,0,48000)[:,None]
 write(folder/'sound.wav',R,np.int16(bus*32767))

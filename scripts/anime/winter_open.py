@@ -93,7 +93,7 @@ def street():
             paste(im,p,x,y,.76,a)
         yield camera(im,184,40,1344),d
 
-def score(file):
+def score(file,steps=(81,87,93,99,105,111,117)):
     R,first=wavfile.read(winter/'opening.wav')
     assert R==48000 and len(first)==156000
     track=np.zeros((181*2000,2))
@@ -103,7 +103,7 @@ def score(file):
         i=f*2000
         track[i:i+len(s)]+=s[:,None]*np.sqrt([1-pan,1+pan])
     t=np.arange(11000)/R
-    for j,f in enumerate([81,87,93,99,105,111,117]):
+    for j,f in enumerate(steps):
         h=210 if j%2 else 188
         hit(f,.29*(np.sin(6.283*h*t)+.53*np.sin(6.283*1.69*h*t))*np.exp(-39*t)+.059*rng.normal(size=t.shape)*np.exp(-62*t),(-1)**j*.17)
     for f,h in [(85,587),(97,740),(109,880),(119,740),(153,660)]:
