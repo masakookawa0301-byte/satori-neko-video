@@ -1,0 +1,210 @@
+import numpy as np
+from scipy.signal import butter,sosfilt,fftconvolve
+from scipy.io.wavfile import write
+R=48000
+rng=np.random.default_rng(78)
+from pathlib import Path
+import json,subprocess as sp,sys
+from scipy.io.wavfile import read
+from scipy.signal import resample_poly
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+import winter_open
+folder=Path(sys.argv[1])
+m={'prayer':0,'street':78,'net':123}
+total=181
+parts=['market','cut','grill','ending']
+for part in parts:
+    marks=json.loads((folder/(part+'.json')).read_text())
+    n=marks.pop('end')
+    m.update({k:total+t for k,t in marks.items()})
+    total+=n
+m['end']=total
+(folder/'cues.json').write_text(json.dumps(m,indent=2))
+bus=np.zeros((2000*total,2))
+offset=0
+def clock(d):return np.arange(round(R*d))/R
+def air(t,l,h):
+ q=sosfilt(butter(2,[l,h],fs=R,btype='band',output='sos'),rng.normal(size=len(t)))
+ return q/np.std(q)
+def pan(f,v,p=0):
+ i=round((offset+f)*R/24);n=min(len(v),len(bus)-i)
+ if np.isscalar(p):p=np.full(n,p)
+ bus[i:i+n]+=v[:n,None]*np.stack([np.sqrt(.5-p[:n]*.47),np.sqrt(.5+p[:n]*.47)],axis=1)
+def swirl(f,d,vol,lo,hi,p1,p2,power=1.8):
+ t=clock(d);q=t/d
+ env=np.sin(q*np.pi)**power
+ pan(f,air(t,lo,hi)*env*vol,p1+(p2-p1)*q)
+def note(f,freq,vol,decay,pos=0,attack=.001):
+ t=clock(decay*6)
+ pan(f,vol*(1-np.exp(-t/attack))*np.exp(-t/decay)*np.sin(2*np.pi*freq*t),pos)
+def pop(f,hz,v,p=0,d=.065,bend=1.1):
+ t=clock(5*d);ph=2*np.pi*hz*(t+bend*.022*(1-np.exp(-t/.022)))
+ pan(f,v*np.exp(-t/d)*(1-np.exp(-t/.002))*(np.sin(ph)+.16*np.sin(ph*2)),p)
+def board(f,v,p=0,scale=1):
+ for hz,w,d in [(173,.72,.075),(368,.5,.053),(610,.42,.038),(937,.19,.06),(1860,.17,.034),(3772,.08,.022)]:
+  note(f,hz*scale,v*w,d,p)
+ t=clock(.19)
+ pan(f,(air(t,230,820)*.39+air(t,2200,9900)*.17)*v*np.exp(-t/.016),p)
+def splash(f,v,p=0,k=1):
+ t=clock(.25);pan(f,v*(air(t,130,900)*.5*np.exp(-t/.032)+air(t,2400,5600)*.22*np.exp(-t/.017)),p)
+ pop(f,132*k,v*.92,p,.037)
+ for _ in range(8):
+  pop(f+rng.uniform(0,1.68),rng.uniform(470,1530)*k,v*rng.uniform(.03,.16),p+rng.uniform(-.12,.12),.011,-.51)
+def silks(f,d,v,p1,p2):
+ swirl(f,d,v*.31,170,1250,p1,p2)
+ swirl(f,d,v*.44,4300,12200,p1,p2,1.1)
+ t=clock(d);q=t/d
+ pan(f,air(t,1630,4500)*v*.47*np.sin(q*np.pi)**1.3*(1+.21*np.sin(t*321)),p1+(p2-p1)*q)
+ for i in range(26):
+  u=rng.random()
+  pop(f+24*d*u,rng.uniform(650,2570),v*np.sin(u*np.pi)*rng.uniform(.35,1.24),p1+(p2-p1)*u,.008,-.42)
+def bell(f,hz,v,d=.3,p=0):
+ for ratio,vol in [(1,1),(2.02,.33),(3.02,.14),(4.23,.095)]:
+  note(f,hz*ratio,v*vol,d/ratio,p,.004)
+# The jars make a small D major pentatonic figure. A wrong way
+# glissando before the fourth lid is the purple fish's false start.
+def pluck(f,hz,vol,p=0,decay=.32):
+ for ratio,w in [(1,1),(2,.46),(3.008,.25),(4.013,.09),(5.034,.055)]:
+  note(f,hz*ratio,vol*w,decay/ratio**.65,p,.002)
+ swirl(f,.052,vol*.12,800,4400,p,p)
+for j,(beat,lid,hz) in enumerate([(21,27,370),(15,18,440),(14,17,587.33),(28,32,293.66)]):
+ offset=m['jar'+str(j)]
+ pluck(0,hz,.135,.27)
+ swirl(2,(beat-2)/24,.023,340,2500,.55,-.10)
+ if j==3:
+  pop(12,396,.16,.3,.065,-.55)
+  swirl(14,.31,.033,620,2050,-.1,.53)
+  pluck(18,659.26,.11,.35)
+ pop(beat,hz*.9,.24,-.07,.055,-.62)
+ bell(beat+.8,hz*2,.069,.20,-.08)
+ board(lid,.12,-.08,2.36);note(lid,2051,.049,.11,-.04)
+offset=m['wicker']
+for i,hz in enumerate([587.3,440,370,293.66]):
+ pluck(3*i,hz,.113,.37-i*.19)
+ board(3*i,.069,-.3+i*.15,1.36)
+swirl(16,.36,.039,510,2750,0,-.3)
+pop(22,309,.12,.1,.067,-.7)
+splash(27,.16,-.1)
+offset=m['tie']
+swirl(6,.26,.059,560,2800,-.37,.33)
+board(13,.23,.08,1.23)
+bell(14,880,.10,.38)
+offset=m['stone']
+for k in [0,5,9,14]:
+ swirl(k,.19,.061,760,5300,-.41,.42)
+ note(k+1,2580,.021,.08)
+bell(19,1479.98,.07,.18,-.18)
+offset=m['fish']
+# little tail, paw, stubborn look
+swirl(0,.24,.021,100,780,.37,.63)
+splash(4,.21,.53,1.4)
+swirl(6,.23,.058,245,1550,-.13,0)
+board(12,.29,0,.78);splash(12,.23,0)
+pop(14,360,.105,-.43,.049,-.55)
+splash(18,.085,.52,1.3)
+splash(26,.10,.56,1.4)
+pop(30,574,.23,-.38,.073,-.58);bell(31,1175,.075,.126,-.34)
+offset=m['scale']
+for k in (0,10):
+ silks(k,.32,.096,.44,-.29)
+ for j in range(6):board(k+1.15*j,.03,.31-.1*j,3.21+j*.16)
+offset=m['neck']
+silks(2,.26,.142,.27,.17);board(8,.16,.23,1.3)
+offset=m['chop']-36
+swirl(36,.33,.061,580,4400,-.5,-.17)
+note(42,2755,.048,.128,-.24);note(42,4100,.023,.07,-.25)
+silks(48,.21,.215,-.32,-.39)
+board(54,.60,-.27);splash(54,.24,-.27)
+board(56.6,.087,-.59,1.12)
+offset=m['rinse']
+silks(0,.36,.13,.21,-.43)
+swirl(10,.71,.066,860,6900,-.18,.18,.47)
+for j in range(4):splash(12+j*3.7,.097,.05,1+j*.16)
+offset=m['side']-66
+# two crossing strokes
+for start,d,v,p1,p2 in [(68,.645,.234,-.46,.52),(87,.58,.208,-.46,.48)]:
+ silks(start,d,v,p1,p2)
+ note(start+.8,2860,.035,.093,p1)
+ swirl(start+3,d*.89,.048,145,385,p1,p2)
+ board(start+d*24,.129,p2,1.47)
+silks(104,.44,.194,.61,-.52)
+splash(110,.13,-.25,1.27)
+# peel, series of tiny releases; final tail lets go
+swirl(113,.91,.042,260,1800,-.42,.44,.85)
+for j in range(46):
+ u=j/46;f=113+22*(u**.89)+rng.uniform(-.2,.2)
+ pop(f,310+720*u+rng.uniform(-86,102),.029+.028*u,-.31+.63*u,.019,-.5)
+ swirl(f,.043,.024,1040,4720,-.33+.65*u,-.32+.65*u)
+pop(135,460,.23,.4,.08,-.68)
+swirl(135,.23,.073,240,1620,.45,.51)
+splash(142,.294,-.14);board(142,.14,-.13,.83)
+splash(144,.164,.36,1.5);pop(146,272,.124,.2,.068,-.42)
+offset=m['turn']
+swirl(0,.58,.053,280,2100,-.22,.38)
+board(12,.16,.09,.85);splash(12,.25,.12)
+offset=m['return']
+for k in [1,21]:
+ silks(k,.61,.189,.45,-.53)
+ board(k+15,.139,-.37,1.36)
+offset=m['release']-152
+silks(154,.73,.228,-.49,.51)
+board(171,.124,.5,1.32)
+swirl(176,.45,.043,240,1450,0,.07)
+pop(184,490,.137,.05,.043,-.56)
+silks(185,.37,.084,.03,-.2)
+splash(198,.275,-.29);board(198,.15,-.25,.86);splash(202,.21,.24,1.15)
+swirl(201,.19,.054,270,2180,0,.03)
+board(206,.36,.08,1.43);pop(206,321,.215,.06,.057,-.39)
+board(209.8,.093,.21,1.78)
+bell(211,880,.092,.49,-.1);bell(214,1320,.076,.49,.18)
+offset=m['ribs']
+silks(0,.57,.151,.36,-.29)
+pop(15,560,.089,-.3,.065,-.42)
+offset=m['grill']
+r,juwa=read('public/audio/juwa.wav')
+hot=resample_poly(juwa.astype(float).mean(axis=1),160,147)
+assert r==44100
+hot=hot[:2000*93]
+hot=hot/np.max(np.abs(hot))*.25
+hot[:8000]*=np.linspace(0,1,8000)
+hot[-24000:]*=np.linspace(1,0,24000)
+pan(0,hot,-.07)
+swirl(4,.52,.035,380,1530,.43,0)
+board(18,.17,.07,.83);splash(18,.15,.13)
+swirl(18,2.85,.051,1400,8100,.18,-.32,.42)
+for f in [18,22,32,52,64,73,85]:
+ for j in range(4):
+  t=clock(.14)
+  pan(f+j*rng.uniform(.1,1.76),air(t,1900,11100)*rng.uniform(.04,.16)*np.exp(-t/rng.uniform(.004,.021)),rng.uniform(-.5,.5))
+for k,hz in [(47,293.66),(66,440),(78,587.3)]:pluck(k,hz,.08,-.25,.52)
+offset=m['bite']
+swirl(1,.36,.032,430,2900,.35,-.13)
+note(9,1046,.04,.15)
+board(20,.134,.09,1.81);pop(20,273,.186,.0,.061,-.44)
+for f in [20,26,35,44]:
+ t=clock(.13)
+ pan(f,air(t,800,5440)*np.exp(-t/.04)*(.103 if f==20 else .047),-.12)
+ pop(f+1,153,.094,-.15,.04)
+offset=m['belly']
+for f,hz in [(12,187),(30,212)]:
+ board(f,.109,-.29,.8);pop(f,hz,.19,-.26,.082,.86)
+swirl(34,.89,.024,520,1480,-.26,-.12,.8)
+offset=m['moon']
+swirl(0,5.72,.006,118,1100,-.62,.74,.61)
+for j,hz in enumerate([293.66,370,440,587.33]):
+ pluck(4+12*j,hz,.118,-.3,.63)
+ bell(36+12*j,hz*2,.032,.59,.32)
+bell(84,880,.084,1.01,.21);bell(85,1320,.021,.58,.32)
+pluck(85,146.83,.081,-.3,.67)
+# Short wooden room reflections.
+for k in range(2):
+ t=clock(.39)
+ h=air(t,210,6200)*np.exp(-t/.083);h[:830+k*120]=0
+ bus[:,k]+=fftconvolve(bus[:,k],h/np.linalg.norm(h))[:len(bus)]*.121
+ bus[:,k]+=air(np.arange(len(bus)),105,1040)*.00135
+bus=np.tanh(bus*1.49)*.91
+winter_open.score(folder/'opening.wav')
+bus[:362000]=read(folder/'opening.wav')[1]/32768.
+bus[-48000:]*=np.linspace(1,0,48000)[:,None]
+write(folder/'sound.wav',R,np.int16(bus*32767))
+print(m)
