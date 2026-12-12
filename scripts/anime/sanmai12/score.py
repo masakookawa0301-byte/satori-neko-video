@@ -10,7 +10,8 @@ from scipy.signal import resample_poly
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import winter_open
 folder=Path(sys.argv[1])
-m={'prayer':0,'street':78,'net':123}
+revised='--trial13' in sys.argv[2:]
+m={'prayer':0,'street':78,'net':126 if revised else 123}
 total=181
 parts=['market','cut','grill','ending']
 for part in parts:
@@ -90,10 +91,10 @@ swirl(6,.26,.059,560,2800,-.37,.33)
 board(13,.23,.08,1.23)
 bell(14,880,.10,.38)
 offset=m['stone']
-for k in [0,5,9,14]:
+for k in ([0,6,12,18] if revised else [0,5,9,14]):
  swirl(k,.19,.061,760,5300,-.41,.42)
  note(k+1,2580,.021,.08)
-bell(19,1479.98,.07,.18,-.18)
+bell(24 if revised else 19,1479.98,.07,.18,-.18)
 offset=m['fish']
 # little tail, paw, stubborn look
 swirl(0,.24,.021,100,780,.37,.63)
@@ -109,20 +110,25 @@ for k in (0,10):
  silks(k,.32,.096,.44,-.29)
  for j in range(6):board(k+1.15*j,.03,.31-.1*j,3.21+j*.16)
 offset=m['neck']
-silks(2,.26,.142,.27,.17);board(8,.16,.23,1.3)
+if revised:
+ swirl(0,.39,.042,490,3600,.14,-.05)
+ note(10,2170,.034,.11)
+else:
+ silks(2,.26,.142,.27,.17);board(8,.16,.23,1.3)
 offset=m['chop']-36
-swirl(36,.33,.061,580,4400,-.5,-.17)
+if not revised:swirl(36,.33,.061,580,4400,-.5,-.17)
 note(42,2755,.048,.128,-.24);note(42,4100,.023,.07,-.25)
 silks(48,.21,.215,-.32,-.39)
 board(54,.60,-.27);splash(54,.24,-.27)
 board(56.6,.087,-.59,1.12)
 offset=m['rinse']
 silks(0,.36,.13,.21,-.43)
-swirl(10,.71,.066,860,6900,-.18,.18,.47)
-for j in range(4):splash(12+j*3.7,.097,.05,1+j*.16)
+swirl(12 if revised else 10,.71,.066,860,6900,-.18,.18,.47)
+for j in range(4):splash((14 if revised else 12)+j*3.7,.097,.05,1+j*.16)
 offset=m['side']-66
 # two crossing strokes
 for start,d,v,p1,p2 in [(68,.645,.234,-.46,.52),(87,.58,.208,-.46,.48)]:
+ if revised and start==87:p1,p2=p2,p1
  silks(start,d,v,p1,p2)
  note(start+.8,2860,.035,.093,p1)
  swirl(start+3,d*.89,.048,145,385,p1,p2)
@@ -141,11 +147,12 @@ splash(142,.294,-.14);board(142,.14,-.13,.83)
 splash(144,.164,.36,1.5);pop(146,272,.124,.2,.068,-.42)
 offset=m['turn']
 swirl(0,.58,.053,280,2100,-.22,.38)
-board(12,.16,.09,.85);splash(12,.25,.12)
+board(14 if revised else 12,.16,.09,.85);splash(14 if revised else 12,.25,.12)
 offset=m['return']
 for k in [1,21]:
- silks(k,.61,.189,.45,-.53)
- board(k+15,.139,-.37,1.36)
+ direction=-1 if revised and k==1 else 1
+ silks(k,.61,.189,.45*direction,-.53*direction)
+ board(k+15,.139,-.37*direction,1.36)
 offset=m['release']-152
 silks(154,.73,.228,-.49,.51)
 board(171,.124,.5,1.32)
