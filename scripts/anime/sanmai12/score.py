@@ -10,12 +10,17 @@ from scipy.signal import resample_poly
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import winter_open
 folder=Path(sys.argv[1])
-fifteen='--trial15' in sys.argv[2:]
+sixteen='--trial16' in sys.argv[2:]
+fifteen=sixteen or '--trial15' in sys.argv[2:]
 fourteen=fifteen or '--trial14' in sys.argv[2:]
 revised=fourteen or '--trial13' in sys.argv[2:]
 m={'prayer':0,'street':78,'net':126 if revised else 123}
 total=181
 parts=['market','cut','grill','ending']
+if sixteen:
+    m={}
+    total=0
+    parts=['intro','market','head','carve','grill','ending']
 for part in parts:
     marks=json.loads((folder/(part+'.json')).read_text())
     n=marks.pop('end')
@@ -70,8 +75,37 @@ def pluck(f,hz,vol,p=0,decay=.32):
  for ratio,w in [(1,1),(2,.46),(3.008,.25),(4.013,.09),(5.034,.055)]:
   note(f,hz*ratio,vol*w,decay/ratio**.65,p,.002)
  swirl(f,.052,vol*.12,800,4400,p,p)
+if sixteen:
+ # A short koto-like flourish for the painted title. Keep a breath before the bow.
+ offset=m['title']
+ for f,hz,x in [(1,293.66,-.37),(6,440,-.12),(9,587.33,.08),(12,740,.22),(20,880,.31)]:
+  pluck(f,hz,.171 if f!=20 else .152,x,.40)
+ board(1,.123,-.23,.8)
+ bell(21,1174.66,.059,.56,.25)
+ pop(34,382,.088,-.12,.05,-.55)
+ pop(38,493,.082,.19,.04,-.48)
+ offset=m['wish']
+ for hit in (2,8,16):pop(hit,236,.123,.36,.056,.54)
+ note(7,880,.056,.17,.46)
+ pop(21,540,.19,.56,.065,-.85)
+ bell(22,1318.51,.057,.31,.37)
+ swirl(26,.63,.022,470,2700,.52,.2)
+ pluck(32,739.99,.08,.23)
+ offset=m['tip']
+ board(0,.071,-.54,1.44)
+ swirl(1,.42,.036,350,3200,-.52,.02)
+ pop(9,320,.127,-.12,.074,-.55)
+ swirl(10,.4,.035,520,1950,-.14,-.23)
 for j,(beat,lid,hz) in enumerate([(21,27,370),(15,18,440),(14,17,587.33),(28,32,293.66)]):
  offset=m['jar'+str(j)]
+ if sixteen and j==0:
+  splash(5,.129,-.09,1.36)
+  pop(6,334,.231,-.09,.055,-.62)
+  bell(7,740,.069,.2,-.08)
+  board(13,.24,-.08,2.36);note(13,2051,.049,.11,-.04)
+  swirl(16,.72,.017,240,1620,.33,.03)
+  bell(21,987.77,.067,.43,.32)
+  continue
  if fifteen:
   # Each new thought has half a second before the old flight phrase.
   if j==0:
@@ -200,8 +234,15 @@ if fourteen:
  pop(200,244,.15,-.32,.064,-.72)
  pop(204,389,.18,.44,.072,-.78)
 offset=m['ribs']
-silks(0,.57,.151,.36,-.29)
-pop(15,560,.089,-.3,.065,-.42)
+if sixteen:
+ silks(5,.77,.129,.36,-.29)
+ board(26,.117,-.25,1.58);splash(26,.108,-.24,1.4)
+ offset=m['ribs2']
+ silks(3,.69,.143,-.34,.36)
+ board(22,.146,.26,1.82);splash(22,.105,.25,1.6)
+else:
+ silks(0,.57,.151,.36,-.29)
+ pop(15,560,.089,-.3,.065,-.42)
 offset=m['grill']
 r,juwa=read('public/audio/juwa.wav')
 hot=resample_poly(juwa.astype(float).mean(axis=1),160,147)
@@ -254,7 +295,15 @@ for k in range(2):
 bus=np.tanh(bus*1.49)*.91
 if fourteen:winter_open.score(folder/'opening.wav',steps=(78,85,92,99,106,113,120))
 else:winter_open.score(folder/'opening.wav')
-bus[:362000]=read(folder/'opening.wav')[1]/32768.
+if sixteen:
+ op=read(folder/'opening.wav')[1]/32768.
+ for cue,first,last in [('prayer',0,126),('net',126,181)]:
+  clip=op[first*2000:last*2000].copy()
+  clip[:192]*=np.linspace(0,1,192)[:,None]
+  clip[-1100:]*=np.linspace(1,0,1100)[:,None]
+  start=m[cue]*2000
+  bus[start:start+len(clip)]=clip
+else:bus[:362000]=read(folder/'opening.wav')[1]/32768.
 bus[-48000:]*=np.linspace(1,0,48000)[:,None]
 write(folder/'sound.wav',R,np.int16(bus*32767))
 print(m)
