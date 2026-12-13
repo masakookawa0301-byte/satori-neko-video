@@ -11,6 +11,9 @@ def frame(tc):
     h,mm,s,ms=map(int,re.findall('[0-9]+',tc))
     return round(((h*60+mm)*60+s+ms/1000)*24)
 assert len(rows)==len(titles.TEXT)+1
+meta=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format_tags=title','-of','json',dst/'full.mp4']))
+assert titles.HEAD=='煩悩クッキング'
+assert meta['format']['tags']['title']==titles.HEAD+' '+titles.NAME
 assert rows[0].splitlines()[2:]==[titles.HEAD,titles.NAME]
 for i,(name,(a,b,line,*_)) in enumerate(titles.TEXT.items(),1):
     n,tc,printed=rows[i].splitlines()

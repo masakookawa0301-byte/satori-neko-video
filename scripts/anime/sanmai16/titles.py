@@ -11,7 +11,7 @@ DARK='#402215'
 RED='#a63721'
 WARM='#ffefd8'
 NAME='さとり猫の煩悩の三枚おろし'
-HEAD='煩悩クッキング　第4話'
+HEAD='煩悩クッキング'
 # start, exclusive end, Japanese, center x/y, size
 TEXT={
  'prayer':(12,78,'人の煩悩が、魚に見える。',790,533,51),
