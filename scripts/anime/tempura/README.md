@@ -1,4 +1,10 @@
-# 煩悩の天ぷら　試作1
+# 煩悩の天ぷら
+
+## 試作3の音声
+
+リポジトリ直下で `python3 scripts/anime/tempura/sound.py` を実行すると、[音声](../../../素材/05_天ぷら/音/sound.wav) を再生成する。Python 3、NumPy、SciPyを使用。45.5秒、48 kHz、16 bitステレオ。29.5秒から32.5秒までの3秒間は残響も含めて無音。[原画一覧](../../../素材/05_天ぷら/原画/contact.png) には旧カットも含む。
+
+## 試作1
 
 [字幕入り本編](../../../完成動画/煩悩の天ぷら_試作1.mp4) ・ [本編からの抜粋](../../../完成動画/contact.png) ・ [絵コンテ](../../../素材/05_天ぷら/絵コンテ/contact.png)
 
@@ -15,15 +21,15 @@
 |07|26|624|3|651コマでひと口、654コマから字幕|
 |08|31|744|3|お茶と虫の声。右側を終了画面用に空ける|
 
-## 再出力
+### 再出力
 
 Linux、Python 3、NumPy、SciPy、Pillow、librsvg、Cairo、FFmpegとffprobeを使う。リポジトリ直下で実行する。
 
 ```bash
 d=$(mktemp -d)
 python3 scripts/anime/tempura/film.py "$d" 1 2 3 4 5 6 7 8
-python3 scripts/anime/tempura/sound.py "$d"
+python3 scripts/anime/tempura/sound_v1.py "$d"
 python3 scripts/anime/tempura/finish.py "$d" "$d/完成動画"
 ```
 
-音は sound.py で作曲・合成した。外部の録音素材は使っていない。字幕は Yuji Syuku の使用文字のみを収録した（[SIL OFL](OFL.txt)）。finish.py は8カットを連結し、字幕入りの映像とステレオ音声の尺、フレームの時刻を照合して、本編をデコードした画像から一覧を作る。
+音は sound_v1.py で作曲・合成した。外部の録音素材は使っていない。字幕は Yuji Syuku の使用文字のみを収録した（[SIL OFL](OFL.txt)）。finish.py は8カットを連結し、字幕入りの映像とステレオ音声の尺、フレームの時刻を照合して、本編をデコードした画像から一覧を作る。
