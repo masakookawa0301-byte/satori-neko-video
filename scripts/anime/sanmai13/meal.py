@@ -42,7 +42,7 @@ def eating(i):
     x0,y0,w=17,13+[0,3,5,-2,0][max(0,min(i-9,4))],925
     return overlay(camera(meal,x0,y0,w),x0,y0,w)
 
-def belly(i):
+def belly(i,breath=True):
     buf.clear()
     for k in range(2):
         u=(i+8*k)%16
@@ -56,7 +56,7 @@ def belly(i):
             line(f'M{-16-q*16} {a*9} l{-33+q*10} {a*14}',7,'#90401f',1-q*.26)
         end()
     # Quiet winter breath. Keep the silhouette and ribbon perfectly registered.
-    if i>=11:
+    if breath and i>=11:
         j=i-11
         g(476+16*j,270-j*7,0,.34+.113*j)
         path('M-15 1 Q-4 -12 12 -9 C8 -37 52 -51 57 -29 Q99 -48 100 -12 Q133 -2 101 16 Q90 40 59 25 Q29 42 18 12Z','#fff8e6',3,'#b98767',.83-.094*j)

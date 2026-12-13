@@ -10,6 +10,9 @@ start=12
 if sys.argv[6:]==['--trial14']:
     start=13
     beats=[('street',23),('neck',8),('chop',16),('chop',26),('side',32),('peel',26),('turn',8),('three',14),('three',40),('grill',21)]
+if sys.argv[6:]==['--trial15']:
+    start=14
+    beats=[('street',2),('jar0',11),('jar1',7),('jar2',9),('jar3',13),('tie',8),('stone',6),('chop',3),('side',14),('release',16),('belly',40)]
 sheet=Image.new('RGB',(966,len(beats)*297),(247,240,221))
 label=ImageDraw.Draw(sheet)
 for j,(video,table) in enumerate([(left,lt),(right,rt)]):

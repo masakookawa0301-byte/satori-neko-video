@@ -13,8 +13,9 @@ interiors=[
     [(102,145),(121,130),(190,130),(219,150),(216,200),(181,223),(145,222),(138,194),(108,180)],
     [(118,150),(133,137),(184,137),(202,150),(202,186),(187,201),(151,204),(146,186),(135,172),(117,169)]
 ]
-def collect(n):
+def collect(n, *, view=None, route=None):
     x0,y0,w=[(167,208,1040),(125,120,1184),(120,55,1152),(182,122,1144)][n]
+    if view is not None:x0,y0,w=view
     fx,fy=[(471,487),(515,543),(451,448),(498,531)][n]
     cx,cy=jars[n]
     old=t.base(n+4,1)
@@ -30,7 +31,7 @@ def collect(n):
     if n==3:
         clear.paste(t.base(5,1).crop((648,646,722,705)).resize((101,82),t.L),(108,130))
     # Keep the rim and the foreground paw opaque.
-    rows=t.jars[n]
+    rows=t.jars[n] if route is None else route
     for j,(d,x,y,r,s) in enumerate(rows):
         left=len(rows)-j-1
         im=(filled if left<=2 else bg).copy()
@@ -51,7 +52,7 @@ def collect(n):
             y=cy+([1,3,0,0][n] if left!=2 else 7)
             s=[.264,.25,.284,.225][n]
             if left==2:r=-36
-        t.paste(im,t.school[[1,3,2,0][n]],x,y,s,r)
+        if s:t.paste(im,t.school[[1,3,2,0][n]],x,y,s,r)
         if n==3:
             # Topmost layer: retain the opaque ink edge over the glass.
             edge=Image.new('L',clear.size)

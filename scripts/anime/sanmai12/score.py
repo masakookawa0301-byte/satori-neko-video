@@ -10,7 +10,8 @@ from scipy.signal import resample_poly
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import winter_open
 folder=Path(sys.argv[1])
-fourteen='--trial14' in sys.argv[2:]
+fifteen='--trial15' in sys.argv[2:]
+fourteen=fifteen or '--trial14' in sys.argv[2:]
 revised=fourteen or '--trial13' in sys.argv[2:]
 m={'prayer':0,'street':78,'net':126 if revised else 123}
 total=181
@@ -71,6 +72,24 @@ def pluck(f,hz,vol,p=0,decay=.32):
  swirl(f,.052,vol*.12,800,4400,p,p)
 for j,(beat,lid,hz) in enumerate([(21,27,370),(15,18,440),(14,17,587.33),(28,32,293.66)]):
  offset=m['jar'+str(j)]
+ if fifteen:
+  # Each new thought has half a second before the old flight phrase.
+  if j==0:
+   for hit in [1,5]:pop(hit,256,.12,.24,.047,.77)
+   note(4,880,.048,.16,.19)
+  elif j==1:
+   for hit,pitch in [(0,230),(2,248),(4,208),(6,226),(8,176)]:
+    pop(hit,pitch,.082,.28,.049,.40)
+  elif j==2:
+   for hit,pitch in [(0,1397),(3,1568),(6,2093)]:
+    note(hit,pitch,.087,.116,-.06)
+    note(hit,pitch*2.36,.027,.066,-.06)
+  else:
+   for t0 in [3,26]:
+    note(t0,988,.054,.083,.49)
+    note(t0+2,1318.5,.058,.085,.49)
+  offset+=12
+  beat,lid=[(21,24),(13,16),(12,14),(27,29)][j]
  pluck(0,hz,.135,.27)
  swirl(2,(beat-2)/24,.023,340,2500,.55,-.10)
  if j==3:
@@ -79,7 +98,7 @@ for j,(beat,lid,hz) in enumerate([(21,27,370),(15,18,440),(14,17,587.33),(28,32,
   pluck(18,659.26,.11,.35)
  pop(beat,hz*.9,.24,-.07,.055,-.62)
  bell(beat+.8,hz*2,.069,.20,-.08)
- board(lid,.12,-.08,2.36);note(lid,2051,.049,.11,-.04)
+ board(lid,.21 if fifteen else .12,-.08,2.36);note(lid,2051,.049,.11,-.04)
 offset=m['wicker']
 for i,hz in enumerate([587.3,440,370,293.66]):
  pluck(3*i,hz,.113,.37-i*.19)
@@ -212,6 +231,13 @@ offset=m['belly']
 for f,hz in [(12,187),(30,212)]:
  board(f,.109,-.29,.8);pop(f,hz,.19,-.26,.082,.86)
 swirl(34,.89,.024,520,1480,-.26,-.12,.8)
+if fifteen:
+ # A second little appetite, with the same heartbeat as the first wish.
+ pop(30,282,.118,.11,.054,-.64)
+ pop(34,401,.149,.19,.063,-.68)
+ bell(36,880,.069,.21,.22)
+ note(40,1320,.052,.16,.23)
+ pop(55,512,.079,.14,.038,.98)
 offset=m['moon']
 swirl(0,5.72,.006,118,1100,-.62,.74,.61)
 for j,hz in enumerate([293.66,370,440,587.33]):
